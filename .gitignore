@@ -1,0 +1,39 @@
+# Rust
+/target
+**/*.rs.bk
+*.pdb
+
+# RustRover / IntelliJ IDEA
+.idea/
+*.iml
+.idea_modules/
+*.ipr
+*.iws
+out/
+
+# AI Assistant / Development Tools
+.junie/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.directory
+
+# Backup files
+*.swp
+*.swo
+
+# local
+edit.md
+PLAN.md
