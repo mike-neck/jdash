@@ -1,3 +1,5 @@
+mod maven;
+
 use anyhow::{Context, Result};
 use clap::Parser;
 use std::process::Stdio;
@@ -6,11 +8,28 @@ use tokio::process::Command;
 
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None)]
-struct Args {}
+struct Args {
+    /// Maven 座標を追加してダウンロードします (例: "org.slf4j:slf4j-api:2.0.7")
+    #[arg(short, long)]
+    add: Vec<String>,
+}
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    let _args = Args::parse();
+    let args = Args::parse();
+
+    if !args.add.is_empty() {
+        let local_repo = dirs::home_dir()
+            .context("ホームディレクトリが見つかりません")?
+            .join(".m2")
+            .join("repository");
+        let resolver = maven::resolver::Resolver::new(local_repo);
+
+        for coord_str in args.add {
+            let coord: maven::coordinate::MavenCoordinate = coord_str.parse()?;
+            resolver.resolve(&coord).await?;
+        }
+    }
 
     // 1. JShell プロセスの起動
     let mut child = Command::new("jshell")
