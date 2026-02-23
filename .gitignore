@@ -37,3 +37,6 @@ $RECYCLE.BIN/
 # local
 edit.md
 PLAN.md
+
+# test directories
+/test_repo

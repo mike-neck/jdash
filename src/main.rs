@@ -2,6 +2,7 @@ mod maven;
 
 use anyhow::{Context, Result};
 use clap::Parser;
+use std::path::PathBuf;
 use std::process::Stdio;
 use tokio::io::{self, AsyncReadExt, AsyncWriteExt};
 use tokio::process::Command;
@@ -19,11 +20,15 @@ async fn main() -> Result<()> {
     let args = Args::parse();
 
     if !args.add.is_empty() {
-        let local_repo = dirs::home_dir()
-            .context("ホームディレクトリが見つかりません")?
-            .join(".m2")
-            .join("repository");
-        let resolver = maven::resolver::Resolver::new(local_repo);
+        let cache_dir = std::env::var("JDASH_CACHES_DIR")
+            .map(PathBuf::from)
+            .or_else(|_| {
+                dirs::home_dir()
+                    .map(|h| h.join(".jdash").join("caches"))
+                    .context("ホームディレクトリが見つかりません")
+            })?;
+
+        let resolver = maven::resolver::Resolver::new(cache_dir);
 
         for coord_str in args.add {
             let coord: maven::coordinate::MavenCoordinate = coord_str.parse()?;
